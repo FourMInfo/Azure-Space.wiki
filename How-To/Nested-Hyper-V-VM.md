@@ -46,9 +46,9 @@ Active                           : True
 24. For Windows, once the machine is set up, go to _Settings_ and choose _Network and Internet -\> Network Connections_. Then right-click on the _Ethernet_ connection. Choose _Properties_ and click on _Internet Protocol Version 4_. Then click on _Properties_
 25. Choose _Use the Following IP Address_ and fill in the table something like below, depending on the _ InternalIPInterfaceAddressPrefix_. You can calculate valid entries for the IP and Subnet Mask by entering the value of the prefix into [this CIDR calculator][2]:
 ```
-IP Address:             172.26.176.20
-Subnet Mask:          255.255.240.0
-Default Gateway:    172.26.176.1
+IP Address:            172.26.176.20
+Subnet Mask:        255.255.240.0
+Default Gateway:  172.26.176.1
 ```
 27.  For the two DNS addresses use the OpenDNS IPs: _208.67.222.222 and 208.67.220.220_ 
 28. Once you hit _OK_ and save your entries, open a browser to check that you have access to the Internet.
