@@ -17,20 +17,20 @@ _How to set up, configure and deploy a nested Hyper-V Windows Server VM on Azure
 	Get-NetNat
 	```
 11.  The output you see should be something like this:
-	```
-	Name                             : H2d459337-0cfd-4960-a560-de1d0c12b7f1
-	ExternalIPInterfaceAddressPrefix :
-	InternalIPInterfaceAddressPrefix : 172.26.176.0/20
-	IcmpQueryTimeout                 : 30
-	TcpEstablishedConnectionTimeout  : 1800
-	TcpTransientConnectionTimeout    : 120
-	TcpFilteringBehavior             : AddressDependentFiltering
-	UdpFilteringBehavior             : AddressDependentFiltering
-	UdpIdleSessionTimeout            : 120
-	UdpInboundRefresh                : False
-	Store                            : Local
-	Active                           : True
-	```
+```
+Name                             : H2d459337-0cfd-4960-a560-de1d0c12b7f1
+ExternalIPInterfaceAddressPrefix :
+InternalIPInterfaceAddressPrefix : 172.26.176.0/20
+IcmpQueryTimeout                 : 30
+TcpEstablishedConnectionTimeout  : 1800
+TcpTransientConnectionTimeout    : 120
+TcpFilteringBehavior             : AddressDependentFiltering
+UdpFilteringBehavior             : AddressDependentFiltering
+UdpIdleSessionTimeout            : 120
+UdpInboundRefresh                : False
+Store                            : Local
+Active                           : True
+```
 12. You will be needing both the _Name_ and  _InternalIPInterfaceAddressPrefix_ for setting up the nested VM networks.
 13. Once all this is done, you are now ready to set up a nested VM. Under _Actions_ chose _New -\> Virtual Machine_ and hit _Next_ to skip to first question. Specify a name you like–-the default location should be already set. 
 14. Hit _Next_  and choose _Generation 1_ for 32 bit VMs, _Generation 2_ for all other VMs. 
@@ -45,22 +45,22 @@ _How to set up, configure and deploy a nested Hyper-V Windows Server VM on Azure
 23. For Linux, in the installation it gives you an option to enter a manual IP address. Choose something in the range of the _ InternalIPInterfaceAddressPrefix_ e.g. _172.26.176.10_. For _DNS_ you should use the OpenDNS IPs: _208.67.222.222 and 208.67.220.220_
 24. For Windows, once the machine is set up, go to _Settings_ and choose _Network and Internet -\> Network Connections_. Then right-click on the _Ethernet_ connection. Choose _Properties_ and click on _Internet Protocol Version 4_. Then click on _Properties_
 25. Choose _Use the Following IP Address_ and fill in the table something like below, depending on the _ InternalIPInterfaceAddressPrefix_. You can calculate valid entries for the IP and Subnet Mask by entering the value of the prefix into [this CIDR calculator][2]:
-	```
-	IP Address:   172.26.176.20
-	Subnet Mask:   255.255.240.0
-	Default Gateway:   172.26.176.1
-	```
-27.  For the two DNS addresses use the OpenDNS IPs: _208.67.222.222 and 208.67.220.220_ 
-28. Once you hit _OK_ and save your entries, open a browser to check that you have access to the Internet.
-29. If everything is working download _Google Chrome_ as your default browser.
-30. In the containing Windows Server you need to set up the NAT for whatever outward facing IPs you need. You also need to add those IPs in the Azure portal as _incoming allowed_ in the _security group_ of the VM’s _network interface_ and _subnet_ . To set up the _nat_ you need to enter commands in the Powershell administrator terminal. Some examples are listed below. Note that the _name_ used is from step 11-12 above, and the IP is the one assigned to the nested containers:
+	Key | Value
+	---|---
+	IP Address: | 172.26.176.20
+	Subnet Mask: | 255.255.240.0
+	Default Gateway | 172.26.176.1
+26.  For the two DNS addresses use the OpenDNS IPs: _208.67.222.222 and 208.67.220.220_ \\
+27. Once you hit _OK_ and save your entries, open a browser to check that you have access to the Internet.
+28. If everything is working download _Google Chrome_ as your default browser.
+29. In the containing Windows Server you need to set up the NAT for whatever outward facing IPs you need. You also need to add those IPs in the Azure portal as _incoming allowed_ in the _security group_ of the VM’s _network interface_ and _subnet_ . To set up the _nat_ you need to enter commands in the Powershell administrator terminal. Some examples are listed below. Note that the _name_ used is from step 11-12 above, and the IP is the one assigned to the nested containers:
 	```
 	PS C:\Users\you> Add-NetNatStaticMapping -NatName "H2d459337-0cfd-4960-a560-de1d0c12b7f1" -Protocol TCP -ExternalIPAddress 0.0.0.0 -InternalIPAddress 172.26.176.10 -InternalPort 22 -ExternalPort 8022
 	PS C:\Users\you> Add-NetNatStaticMapping -NatName "H2d459337-0cfd-4960-a560-de1d0c12b7f1" -Protocol TCP -ExternalIPAddress 0.0.0.0 -InternalIPAddress 172.26.176.20 -InternalPort 3389 -ExternalPort 3390
 	```
-32. Notice for the Windows 10 machine we use the _Nat_ to do a port forwarding from port 3390 to 3389 because 3389 is already used for RDP to the Windows Server itself. Before you can RDP though, you still have one more thing to do in the connected window. Go to _Settings_ and search for _Remote Access_. Enable it and uncheck RD-NLA if you want to use remote desktop for Mac or iOS.
-33. There is also a port forwarding for _SSH_. Unlike for _RDP_ that’s optional in this case.
-34. From this point onwards you can configure your nested VMs in anyway that suites you. You don’t actually have to use the _Hyper-V Manager_ for nearly anything else you want to do. You might have to do other types of _nat_ port forwarding as in step 30, but that’s all done in _Powershell_.
+30. Notice for the Windows 10 machine we use the _Nat_ to do a port forwarding from port 3390 to 3389 because 3389 is already used for RDP to the Windows Server itself. Before you can RDP though, you still have one more thing to do in the connected window. Go to _Settings_ and search for _Remote Access_. Enable it and uncheck RD-NLA if you want to use remote desktop for Mac or iOS.
+31. There is also a port forwarding for _SSH_. Unlike for _RDP_ that’s optional in this case.
+32. From this point onwards you can configure your nested VMs in anyway that suites you. You don’t actually have to use the _Hyper-V Manager_ for nearly anything else you want to do. You might have to do other types of _nat_ port forwarding as in step 30, but that’s all done in _Powershell_.
 
 ## Related Links
 
