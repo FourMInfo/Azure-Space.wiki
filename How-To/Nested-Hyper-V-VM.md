@@ -75,6 +75,8 @@ Link | Description
 [Hyper V Import-Export][7] | Blog on The versatility of Hyper-V Export / Import 
 [Managed Disks on Windows VM ][8]| Doco on How to attach a managed data disk to a Windows VM in the Azure portal
 [IP Address Calculator][9] | IP Address CIDR Calculator
+[Ubuntu on Hyper-V][10] | How to run Linux on Hyper-V with Ubuntu Linux
+
 
 
 
@@ -88,3 +90,4 @@ Link | Description
 [7]:	http://itproctology.blogspot.co.il/2008/05/versatility-of-hyper-v-export-import.html
 [8]:	https://docs.microsoft.com/en-us/azure/virtual-machines/windows/attach-managed-disk-portal
 [9]:	http://www.ipaddressguide.com/cidr
+[10]:	https://www.altaro.com/hyper-v/ubuntu-linux-server-hyper-v-guest/
