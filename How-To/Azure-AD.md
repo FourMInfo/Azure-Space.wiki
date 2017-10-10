@@ -1,0 +1,27 @@
+# How to Set Up a Azure Active Directory (AD) Domain Services
+_How to set up, configure and use Azure Active Directory (AD) and AD Domain Services_
+
+> _Microsoft has made it very easy to set up [Active Directory to live only in the Azure cloud][1]. Along with [Azure AD Domain Services][2] , Azure gives you all the tools you need to manage corporate user identity for all Azure resources and services as well as your LDAP applications. It allows you to easily manage your startup’s security with the same tools the largest corporations use. [The documentation][3] on how to use AD is quite good and will not be replicated below. New features are added all the time––another reason using the documentation as your guide is important. This page gives a high level overview, with pointers on pitfalls to avoid and how to address common problems._
+
+## Overview and High-Level Guide
+1. The best way to use Azure cloud-based Active Directory (AD) is to sign up your corporate domain for [Office 365][4]. Many startups work with Google Apps, but Office 365 has many advantages while being similar in price. Office 365’s comparable online apps are more full featured than Google’s and are continually being enhanced. It includes additional useful apps, with no comparable offerings included in the Google version. More apps are being added and existing ones enhanced, on a regular basis, all for the same monthly subscription price. For example, included is a light-weight but useful CRM, a Kanban-like project management tool and a Slack competitor. Besides web versions, there are iOS and Android versions for many of these apps. Office 365 has an inexpensive option for desktop Office which allows you to run it on 5 computers including Mac and Windows. Finally, it is likely more secure, and it is easy to set up and use.
+2. If you also allow Office 365 to manage your DNS, set up is trivial and can be done in just a few minutes. You can even buy your domain name from Microsoft inexpensively, although it does not offer all TLDs you might want. Setup of Office 365 automatically creates an online Azure AD tenant.
+3. If you don’t have Azure yet, they now offer a competitive [free trial][5]. You should set up your Azure account with your Office 365 login. If you are the Office 365 Admin you will automatically be the admin of the Azure AD tenant as well. Once setup, your Office 365 email login is your AD username. Office 365 does nearly all the Azure AD setup for you, and you can add and manage users and licenses in the Office 365 portal, if you prefer. Note that Office 365 comes bundled with Azure Premium AD P1––you have to pay extra for the features of Premium P2.
+4. If you really don’t want to use Office 365, you do have the option of just licensing Azure AD Premium P1 (and P2) stand alone. Follow these [detailed instructions on how to set up Azure AD][6]. 
+5. Once your Azure AD is set up, you can set up your Azure AD Domain Services following the [5 tasks described in the documentation][7]. Be sure to use _Resource Manager_ and avoid the _classic_ mode.
+6. When setting up the network in Task 2, you are best off creating a dedicated network with just one subnet for the AD devices. Azure now has excellent and easy to use virtual networking peering (see next paragraph), which allows transparent movement of traffic between vnets while guaranteeing all traffic is moving securely inside the Azure network. This will allow you to connect VMs you want to  so there is absolutely no need to set up VMs inside the same virtual network as the AD devices.
+7. Currently, [changing your password][8] (task 5) is one of the last actions you still need to take using the old Azure portal, but hopefully this will go away soon as well. It os noted here, so you won’t be surprised when you see a different interface when following the [Azure AD Access Panel link][9] in the instructions. If you want to force other users to change passwords as well, follow the instructions 
+8. After you finish the 5 tasks be sure to set up peering between the AD vnet and any other vnet with which you want/need to use Azure AD Domain service. To set up peering, follow the instructions [here][10]. As noted in the documentation, you need to set up peering in  both vnets you are connecting.
+
+## 
+
+[1]:	https://docs.microsoft.com/en-us/azure/active-directory/active-directory-whatis
+[2]:	https://docs.microsoft.com/en-us/azure/active-directory-domain-services/active-directory-ds-overview
+[3]:	https://docs.microsoft.com/en-us/azure/active-directory/
+[4]:	https://products.office.com/en-us/compare-all-microsoft-office-products?tab=2
+[5]:	https://azure.microsoft.com/en-us/free/
+[6]:	https://docs.microsoft.com/en-us/azure/active-directory/get-started-azure-ad
+[7]:	https://docs.microsoft.com/en-us/azure/active-directory-domain-services/active-directory-ds-getting-started
+[8]:	https://docs.microsoft.com/en-us/azure/active-directory-domain-services/active-directory-ds-getting-started-password-sync#task-5-enable-password-synchronization-to-your-managed-domain-for-cloud-only-user-accounts
+[9]:	https://account.activedirectory.windowsazure.com/r#/applications
+[10]:	https://docs.microsoft.com/en-us/azure/virtual-network/virtual-network-create-peering
