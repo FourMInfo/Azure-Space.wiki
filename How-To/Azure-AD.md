@@ -13,7 +13,6 @@ _How to set up, configure and use Azure Active Directory (AD) and AD Domain Serv
 7. Currently, [changing your password][8] (task 5) is one of the last actions you still need to take using the old Azure portal, but hopefully this will go away soon as well. It os noted here, so you won’t be surprised when you see a different interface when following the [Azure AD Access Panel link][9] in the instructions. If you want to force other users to change passwords as well, follow the instructions 
 8. After you finish the 5 tasks be sure to set up peering between the AD vnet and any other vnet with which you want/need to use Azure AD Domain service. To set up peering, follow the instructions [here][10]. As noted in the documentation, you need to set up peering in  both vnets you are connecting.
 
-## 
 
 [1]:	https://docs.microsoft.com/en-us/azure/active-directory/active-directory-whatis
 [2]:	https://docs.microsoft.com/en-us/azure/active-directory-domain-services/active-directory-ds-overview
