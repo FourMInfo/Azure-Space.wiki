@@ -144,7 +144,7 @@ az container delete -g Experimental --name my-sage
 ```
 Note that when you create the container, you will be prompted for the password for the private ACR registry. It’s the access key you used for the docker login.
 
-Look at the ACI documentation for more options about the container
+Look at the ACI documentation for more options about how to deploy the container, e.g memory or cpu count.
 
 ## Related Links
 
