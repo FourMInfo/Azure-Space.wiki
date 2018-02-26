@@ -111,6 +111,8 @@ docker images
 # stored (in this case in a "folder" called dev inside the acrexp registry
 docker tag sagemath-jupyter acrexp.azurecr.io/dev/sagemath-jupyter
 # now push that directory into the private registry -- you need to login first
+# az acr login authenticates with your azure AD credentials so you don't
+# need to use the ACR access key
 az acr login -n acrexp
 docker push acrexp.azurecr.io/dev/sagemath-jupyter
 ```
@@ -134,10 +136,15 @@ az container create -g Experimental --name my-sage --image acrexp.azurecr.io/dev
 # several times until you see a "Succeeded" status. The Json also lists the public 
 # IP address of the container which you will need to access it in browser
 az container show  -g Experimental -n my-sage
-# once successfully deployed, check the logs. In the case of Sagemath the log
-# will give you the token
+# once successfully deployed, check the logs. In the case of Sagemath the
+# log will give you the token you need to login to the Jupyter notebook
 az container logs  -g Experimental -n my-sage
+# when you are finished using the container run the following
+az container delete -g Experimental --name my-sage
 ```
+Note that when you create the container, you will be prompted for the password for the private ACR registry. It’s the access key you used for the docker login.
+
+Look at the ACI documentation for more options about the container
 
 ## Related Links
 
