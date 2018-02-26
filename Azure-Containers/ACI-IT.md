@@ -26,7 +26,7 @@ Fortunately, Docker has a nice solution for this called `docker-machine`. Essent
 
 Before discussing the details of this command it is important to understand that you will be working with a standard Azure VM running Ubuntu Linux but with Docker pre-installed and configured properly. You will be required to update and maintain the underlying OS as well as manage security. You will also be charged standard Azure rates for all the resources the VM uses and for the VM itself. It would be quite useful therefore, if Microsoft Azure provided a driver for `docker-machine` that allowed you to run the Docker host directly inside an ACI. If you agree this is a good idea, you can vote for it [here][3] and [here][4].
 
-Let’s look at an example of how you create a `docker-machine` on Azure (you can see the complete Azure documentation [here][5] and Docker documentation [here][6]). A sample command will look like this:
+Let’s look at an example of how you create a `docker-machine` on Azure (you can see the complete Azure documentation [here][5] and Docker documentation [here][6]). A sample command to create a machine we will call `mydockervm`looks like this (substitute your own name as you please):
 ```
 docker-machine create -d azure --azure-location "westeurope" --azure-open-port 8888 --azure-open-port 80 --azure-static-public-ip --azure-subscription-id “<your-subscription-id-here>” mydockervm
 ```
@@ -81,9 +81,9 @@ docker run -it -p 8888:8888 sagemath-jupyter
 ```
 Then you can attach to the notebook in your container in your browser, by using the assigned IP of the VM containing the remote Docker host (or the DNS name you associate with the VM) e.g. `http://40.115.53.89:8888`
 
-Before we leave off, a couple of important tips. First, as noted above all the information you need to run the `eval` command so you can use the remote Docker host is found in the `machine`  subdirectory of the `~/.docker` folder. Hence if you want to use the same remote host on another machine other than the one you originally created it, you need to zip up and copy over that subfolder to the new machine (and then of course run `eval` in the terminal).
+Before we leave off, a couple of important tips. First, as noted above all the information you need to run the `eval` command so you can use the remote Docker host is found in the `machine`  subdirectory of the `~/.docker/` folder. Hence if you want to use the same remote host on another computer other than the one you originally created it, you need to copy over that subfolder to the new computer. Because the home directory might differ, you might have to edit the file `~/.docker/machine/machines/mydockervm/config.json ` to fix the path. You also will likely have to fix the permissions of the certificates in the`mydockervm` sub-directory with `chmod go-rw` since ssh will want those files hidden from `group` and `other`. You can see what files to change by looking at their permissions on your original computer. Once you’ve made these fixes, you can start up the remote VM and then run `eval` in the terminal.
 
-Second, if you are familiar with _Azure Cloud Shell_ you might be aware that Docker is installed in the shell. However there is no Docker host running and the only way to actually use it is to set up a `docker-machine`.  The one “gotcha” you need to be aware of is for some reason the command doesn’t realize you are in a `bash` shell. So when you run the eval command you have to do it like this:
+Second, if you are familiar with _[Azure Cloud Shell][8]_ you might be aware that Docker is installed in the shell. However there is no Docker host running so the only way to actually use Docker is to set up a `docker-machine`.  If you already have one set up, you can copy over the `machine` subfolder to your cloud drive file share, using the instructions [here][9] to mount the drive to your local computer. Then you can move it over to the `~/.docker` directory and fix it as noted above. The one “gotcha” you need to be aware of is this: for some reason the command doesn’t realize you are in a `bash` shell. So when you run the eval command you have to do it like this:
 ```
 eval $(docker-machine env mydockervm --shell bash)
 ```
@@ -94,9 +94,9 @@ As the documentation indicates, ACI gets the containers it runs from registries,
 az container create -g Experimental --name my-sage --image sagemath/sagemath-jupyter --ip-address public --ports 8888
 
 ```
-ACI will pull the docker image from the `sagemath` registry and run it in an ACI container. Many times, however, you will want to run containers you create yourself. Hence you will need to follow the instructions [here][8] for creating an Azure Container Registry (ACR) and pushing your containers to that private registry.
+ACI will pull the docker image from the `sagemath` registry and run it in an ACI container. Many times, however, you will want to run containers you create yourself. Hence you will need to follow the instructions [here][10] for creating an Azure Container Registry (ACR) and pushing your containers to that private registry.
 
-What follows are some of the pitfalls you might encounter along with some useful tips and tricks. The discussion uses Sagemath Jupyter as an example, but it’s relevant for any container you might want to create. The first time I tried running the `az container` command using the public repository to deploy Jupyter I got an error and the deployment failed. To their credit, Azure support reported the problem upstream and now it works. But in the interim, I had to take a different tack. First I cloned the `sagemath-jupyter` [GitHub repository][9], and ran the following commands, which cover all the necessary steps to deploy a container to ACI:
+What follows are some of the pitfalls you might encounter along with some useful tips and tricks. The discussion uses Sagemath Jupyter as an example, but it’s relevant for any container you might want to create. The first time I tried running the `az container` command using the public repository to deploy Jupyter I got an error and the deployment failed. To their credit, Azure support reported the problem upstream and now it works. But in the interim, I had to take a different tack. First I cloned the `sagemath-jupyter` [GitHub repository][11], and ran the following commands, which cover all the necessary steps to deploy a container to ACI:
 ```
 # create a private ACR and enable admin user
 az group create --name acrexp --location westeurope --admin-enabled true
@@ -119,7 +119,7 @@ docker push acrexp.azurecr.io/dev/sagemath-jupyter
 
 When you push a Docker container image to a registry it gets uploaded in the separate layers it consists of. One of the Sagemath Jupyter image’s layers is several gigabytes in size, and uploading that layer takes a long time if you don’t have a wide upload bandwidth. As a consequence, the login to the registry timeouts and the upload fails. That’s one of the reasons I suggested using a remote host in the previous section. All the docker commands listed above work perfectly if you set up a `docker-machine`.
 
-Again there is one small pitfall you need to be aware of if you use the Azure Cloud Shell. We noted above that there is no local Docker host available. For most Docker commands if you attempt to run them without setting up a remote host, you just get an error. But for some reason, you are blocked from running the `az acr login` at all. So to [authenticate][10] with the private registry you must run the following command:
+Again there is one small pitfall you need to be aware of if you use the Azure Cloud Shell. We noted above that there is no local Docker host available. For most Docker commands if you attempt to run them without setting up a remote host, you just get an error. But for some reason, you are blocked from running the `az acr login` at all. So to [authenticate][12] with the private registry you must run the following command:
 ```
 docker login acrexp.azurecr.io -u acrexp
 ```
@@ -150,14 +150,14 @@ Look at the ACI documentation for more options about how to deploy the container
 
 Link | Description
 ---|---
-[ACI documentation][11]| Full doco for _Azure Container Instances_(ACI)
-[Docker Installation][12]| How to install Docker
-[docker-machine Azure][13]| Azure doco for `docker-machine`
-[docker-machine Docker][14] | Docker doco for `docker-machine`
-[docker-machine Azure options][15] | Docker doco for Azure specific options
-[Azure Cloud Shell][16] | Full doco for _Azure Cloud Shell_
-[Azure Container Registry][17]| Full doco for _Azure Container Registry_(ACR)
-[ACR Authentication][18] | Doco for ACR authentication options
+[ACI documentation][13]| Full doco for _Azure Container Instances_(ACI)
+[Docker Installation][14]| How to install Docker
+[docker-machine Azure][15]| Azure doco for `docker-machine`
+[docker-machine Docker][16] | Docker doco for `docker-machine`
+[docker-machine Azure options][17] | Docker doco for Azure specific options
+[Azure Cloud Shell][18] | Full doco for _Azure Cloud Shell_
+[Azure Container Registry][19]| Full doco for _Azure Container Registry_(ACR)
+[ACR Authentication][20] | Doco for ACR authentication options
 
 [1]:	https://docs.microsoft.com/en-us/azure/container-instances/
 [2]:	https://docs.docker.com/install/
@@ -166,14 +166,16 @@ Link | Description
 [5]:	https://docs.microsoft.com/en-us/azure/virtual-machines/linux/docker-machine
 [6]:	https://docs.docker.com/machine/
 [7]:	https://docs.docker.com/machine/drivers/azure/
-[8]:	https://docs.microsoft.com/en-us/azure/container-registry/
-[9]:	https://github.com/sagemath/docker-images
-[10]:	https://docs.microsoft.com/en-us/azure/container-registry/container-registry-authentication
-[11]:	https://docs.microsoft.com/en-us/azure/container-instances/
-[12]:	https://docs.docker.com/install/
-[13]:	https://docs.microsoft.com/en-us/azure/virtual-machines/linux/docker-machine
-[14]:	https://docs.docker.com/machine/
-[15]:	https://docs.docker.com/machine/drivers/azure/
-[16]:	https://docs.microsoft.com/en-us/azure/cloud-shell/overview
-[17]:	https://docs.microsoft.com/en-us/azure/container-registry/
-[18]:	https://docs.microsoft.com/en-us/azure/container-registry/container-registry-authentication
+[8]:	https://docs.microsoft.com/en-us/azure/cloud-shell/overview
+[9]:	https://docs.microsoft.com/en-us/azure/storage/files/storage-how-to-use-files-mac
+[10]:	https://docs.microsoft.com/en-us/azure/container-registry/
+[11]:	https://github.com/sagemath/docker-images
+[12]:	https://docs.microsoft.com/en-us/azure/container-registry/container-registry-authentication
+[13]:	https://docs.microsoft.com/en-us/azure/container-instances/
+[14]:	https://docs.docker.com/install/
+[15]:	https://docs.microsoft.com/en-us/azure/virtual-machines/linux/docker-machine
+[16]:	https://docs.docker.com/machine/
+[17]:	https://docs.docker.com/machine/drivers/azure/
+[18]:	https://docs.microsoft.com/en-us/azure/cloud-shell/overview
+[19]:	https://docs.microsoft.com/en-us/azure/container-registry/
+[20]:	https://docs.microsoft.com/en-us/azure/container-registry/container-registry-authentication
